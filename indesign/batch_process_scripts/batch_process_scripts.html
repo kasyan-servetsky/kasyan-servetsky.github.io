@@ -65,7 +65,10 @@
   <div class="main">
     <h1>Batch processor</h1>
     <p>The script was written  and tested in InDesign 2024 on Windows 10 and on Mac. <br />
-    <a href="batch_processor.zip">Click here</a> to download the latest<strong> version 5.4</strong> which besides <strong>JavaScript</strong> (<em>jsx / js / jsxbin</em>), also supports <strong>AppleScript </strong>(<em>scpt</em>), <strong>Visual Basic Script</strong> (<em>vbs</em>) and <strong>UXP Script</strong> (<em>idjs</em>)<strong>.</strong></p>
+    <a href="batch_processor.zip">Click here</a> to download the latest<strong> version 5.6</strong> which besides <strong>JavaScript</strong> (<em>jsx / js / jsxbin</em>), also supports <strong>AppleScript </strong>(<em>scpt</em>), <strong>Visual Basic Script</strong> (<em>vbs</em>) and <strong>UXP Script</strong> (<em>idjs</em>)<strong>.</strong> See <a href="#whats_new">what&rsquo;s new</a> in versions 5.5 and 5.6.</p>
+    <!-- TODO: check the line above "written and tested in InDesign 2024 on Windows 10 and on Mac" after testing 5.6 -->
+    <!-- TODO: if the dialog box has changed since 5.4, replace the screenshot below (batch_process_scripts_1.png) -->
+
     <p><img src="batch_process_scripts_1.png" width="650" height="539" alt=""/></p>
     <p>Originally this script was written to extend further the functionality of Rorohiko&acute;s <a href="http://www.rorohiko.com/wordpress/action-recorder/">Action Recorder</a>: you can record an action, export it to jsx-file and run it against a number of InDesign documents.  Unfortunately, it hasn&rsquo;t been developed any  further beyond the beta version and became a dismissed case. At some point, I realized that this can be in  some respect an analogous to Photoshop&rsquo;s Batch and Action recorder features.  But what we can do now is to use a similar approach. In fact, an action  in Photoshop is a series of simple pre-recorded commands. With the batch processor,  we can execute a sequence of simple scripts.</p>
     <p>Now you must be asking me, &ldquo;Well, how can I  get these &lsquo;simple&rsquo; scripts?&rdquo; Here are some ideas:</p>
@@ -76,6 +79,35 @@
       <li>        I&rsquo;m planning to make a section on my site with<a href="scripts_for_batch_processor/scripts_for_batch_processor.html"> scripts that can be used with batch processor</a>. I&rsquo;m going to provide detailed  comments and explanation so even non-scripters could adjust them to their needs.</li>
     </ul>
    <hr>
+    <h2 id="whats_new">What&rsquo;s new</h2>
+    <h3>Version 5.6</h3>
+    <p>This is a bug-fix release. Most of the fixes are about keeping your files safe:</p>
+    <ul>
+      <li>If a script fails on a document, the document is <strong>not saved</strong>, so half-done changes never get into your files. A document the batch processor opened is closed without saving; a document that was open before stays open as it is.</li>
+      <li>If anything goes wrong while a document is being processed, the document is closed without saving. Before, it could stay open (invisibly in the invisible mode) and keep its file locked.</li>
+      <li>Templates (<em>indt</em> files) are always opened as originals, not as untitled copies.</li>
+      <li>With <strong>All types</strong>, if a folder contains both <em>Name.idml</em> and <em>Name.indd</em>, the converted IDML file is saved as <em>Name_converted.indd</em> and never overwrites <em>Name.indd</em>.</li>
+      <li>A document from an older version of InDesign is resaved in place only if <strong>Backup original InDesign documents</strong> is on (the backup is made first). Otherwise it is saved as <em>Name_converted.indd</em> and the original is kept, so you can still open it in the older version.</li>
+      <li>The user interaction level is restored to what it was before running the script.</li>
+      <li>Arguments file: lines inside a multi-line argument keep their indents; a custom separator may contain a quote and the escape sequences <strong>\t</strong>, <strong>\n</strong>, <strong>\\</strong> and <strong>\uXXXX</strong>.</li>
+      <li>You can run the batch processor <strong>without a script</strong> when <strong>Save documents on closing</strong> is on &mdash; to simply convert IDML files or resave documents from older versions.</li>
+      <li>Only the backups made by the script (<em>Backup_Name.indd</em>, <em>Backup(1)_Name.indd</em>) are skipped &mdash; not every file whose name begins with &ldquo;Backup&rdquo;. Hidden folders and Mac packages are skipped when processing subfolders.</li>
+      <li>The log file is written faster and uses the normal line endings of Windows and Mac.</li>
+      <li>Your settings from version 5.5 are taken over on the first run.</li>
+    </ul>
+    <h3>Version 5.5</h3>
+    <ul>
+      <li>The log file is created only when <strong>Create log file on the desktop</strong> is on.</li>
+      <li>Documents converted from IDML or older versions are saved next to their source files.</li>
+      <li>With <strong>Save documents on closing</strong> off, documents that were open before running the script are no longer closed without saving.</li>
+      <li>An error in a script is logged and the batch goes on with the next document.</li>
+      <li>Arguments file: it is read as UTF-8; comment-only lines don&rsquo;t shift the positions of the arguments; URLs (<em>http://</em>) are not treated as comments.</li>
+      <li>Scripts in a folder are sorted by their numeric prefix (1, 2 &hellip; 10) on both Mac and Windows.</li>
+      <li>The final report shows the number of errors.</li>
+      <li>A few problems in the dialog box were fixed.</li>
+    </ul>
+    <p>Previous versions are <a href="#version_history">here</a>.</p>
+    <hr>
     <h2>Here is the description of the way it works:</h2>
     <p>The settings you select in the dialog box  will be saved after you click the OK button so don&rsquo;t have to select them again  next time you run the script.</p>
     <p>The progress bar displays the name of the file being processed.</p>
@@ -92,10 +124,12 @@
     <p><img src="batch_process_scripts_9.png" width="347" height="168" alt=""/></p>
     <p>From the drop-down list, you can choose what kind of documents  to process:</p>
     <ul>
-      <li>Documents only (indd-files)</li>
-      <li>Templates only (indt-files)</li>
-      <li>Documents &amp; Templates (indd &amp; indt  files)</li>
+      <li>Documents (indd files)</li>
+      <li>Templates (indt files)</li>
+      <li>InDesign Markup (idml files)</li>
+      <li>All types (indd &amp; indt &amp; idml files)</li>
     </ul>
+    <!-- TODO: batch_process_scripts_10.png may show the old list of three items; replace it if so -->
     <p><img src="batch_process_scripts_10.png" width="358" height="123" alt=""/></p>
     <hr>
     <h3>What to run</h3>
@@ -106,7 +140,7 @@
     <p><img src="batch_process_scripts_8.png" width="255" height="160" alt=""/></p>
     <p>Starting from version 4, the batch processor can run not  only scripts written in <strong>JavaScript</strong>, but also in <strong>AppleScript</strong> (Mac)  and <strong>Visual Basic Script</strong> (Windows). This gives us huge opportunities: for  example, even though JavaScript is the most popular scripting language used for  automating InDesign, you may be more familiar with alternative ones. 
     Also,  using these languages you can make InDesign interact with other scriptable apps  &#8212; like<em> Microsoft Excel, Word, Access, Outlook</em>, etc. &#8212; for instance, export each document  as a minimum-size-pdf file, attaching it to e-mail and sending via <em>Mail</em> or <em>Outlook</em>,  or   process all the documents in the selected folder and optionally it&acute;s subfolders getting the information about the links &#8212; name, path, modification date, size, etc.  &#8212; and putting them directly into Access database or Excel spreadsheet. Possibilities  seem to be limited only by your imagination!<br />
-    Starting from version 5, you can also run modern <strong>UXP Scripts</strong> (idjs files) and process <strong>InDesign Markup</strong> (idml) files.</p>
+    Starting from version 5, you can also run modern <strong>UXP Scripts</strong> (idjs files, InDesign 18 (2023) and later) and process <strong>InDesign Markup</strong> (idml) files.</p>
     <h4>Windows &#8212; vbs, jsx, js,  jsxbin and idjs files are available</h4>
     <p><img src="batch_process_scripts_12.png" width="498" height="132" alt=""/></p>
     <h4>Macintosh &#8212; scpt, jsx, js, jsxbin and idjs files are available</h4>
@@ -117,15 +151,22 @@
      <hr>
     <h3>Settings</h3>
 <p>If <strong>Create log file on the desktop</strong> checkbox is on, a text file will be created on the desktop listing every document processed and the scripts executed.</p>
-<p>If errors occur during the execution of the  batch processor, they appear at the end of the log. For example, on the screenshot  below, you can see an error message for an invalid file which can&rsquo;t be opened by  InDesign. </p>
+<p>If errors occur during the execution of the  batch processor, they are written to the log as lines beginning with &ldquo;ERROR&rdquo;. For example, on the screenshot  below, you can see an error message for an invalid file which can&rsquo;t be opened by  InDesign. </p>
 <p><img src="batch_process_scripts_5.png" width="487" height="335" alt=""/></p>
 <p>if <strong>Backup original InDesign documents</strong> checkbox is  on, the original copy of each indd-file is kept: its name begins with  &quot;<em>Backup_</em>&quot;.</p>
-<p>Note that backups are never overwritten: an incremental number is added after the &quot;<em>Backup</em>&quot; prefix. Also, the files whose names begin with &quot;<em>Backup</em>&quot; are skipped.</p>
+<p>Note that backups are never overwritten: an incremental number is added after the &quot;<em>Backup</em>&quot; prefix. Also, the backups made by the script (<em>Backup_Name.indd</em>, <em>Backup(1)_Name.indd</em>, etc.) are skipped.</p>
     <p><img src="batch_process_scripts_6.png" width="434" height="253" alt=""/></p>
     <p>Backups created by the script loose their creation &amp; modification dates due  to JavaScript limitations.</p>
 <p>If <strong>Save documents on closing</strong> is on, the documents will be saved before closing.</p>
     <p><em><strong>Important note</strong></em>: the documents that have already been opened before running the script will be saved and remain open. (This feature works in all versions starting from CS5: in earlier versions, all  documents will be closed.)</p>
-<p>With <strong>Open in invisible mode</strong> checkbox on, open documents  are not displayed on the screen which may decrease execution time.</p>
+<p>If a script fails on a document, the document is not saved: if the batch processor opened it, it is closed without saving; if it was open before, it stays open as it is.</p>
+<p>Documents converted from IDML files or from older versions of InDesign are saved next to their source files:</p>
+<ul>
+  <li>An IDML file is saved as <em>Name.indd</em>. If <em>Name.indd</em> already exists, it is overwritten only when <strong>Backup original InDesign documents</strong> is on (the backup is made first) and <em>Name.indd</em> isn&rsquo;t processed in the same batch; otherwise the converted file is saved as <em>Name_converted.indd</em>.</li>
+  <li>A document from an older version is resaved in place only when <strong>Backup original InDesign documents</strong> is on; otherwise it is saved as <em>Name_converted.indd</em> (or <em>.indt</em>) and the original is kept.</li>
+</ul>
+<p>With <strong>Save documents on closing</strong> on, you can run the batch processor without selecting a script: it simply opens and resaves the documents, e.g. to convert IDML files or documents from older versions.</p>
+<p>With <strong>Open in invisible mode</strong> checkbox on, open documents  are not displayed on the screen which may decrease execution time. Note that a document opened in the invisible mode is not the active document, so your scripts should use <strong>g.doc</strong> instead of <em>app.activeDocument</em> (see below).</p>
     <hr>
     <h3>Arguments file (optonal)</h3>
     <p><a href="arguments_file/arguments_file.html">Arguments file</a> is a handy way to send some parameters  (arguments) to the script.</p>
@@ -143,11 +184,11 @@
   <li><strong>\\n</strong> (Line feed)</li>
 <li><strong>,</strong> (Comma)</li>
 <li><strong>;</strong> (Semicolon)</li>
-<li><strong>|</strong> (Pile)</li>
+<li><strong>|</strong> (Pipe)</li>
 </ul>
-<p>Also, you can type in whatever you want as a separator: <strong>custom</strong>.</p>
+<p>Also, you can type in whatever you want as a separator: <strong>custom</strong>. A custom separator may contain the escape sequences <strong>\t</strong> (tab), <strong>\n</strong> (line feed), <strong>\\</strong> (backslash) and <strong>\uXXXX</strong> (any Unicode character by its code).</p>
 <p><img src="batch_process_scripts_11.png" width="293" height="136" alt=""/></p>
-<p>Arguments are passed via global <strong>g.arguments</strong> variable.  For example, you can read the first argument like so:</p>
+<p>Arguments are passed via global <strong>g.arguments</strong> variable: an array of strings (or <em>undefined</em> if <strong>Use arguments</strong> is off).  For example, you can read the first argument like so:</p>
 <pre>var myFirstParameter = g.arguments[0];</pre>
 <p><a href="arguments_file/arguments_file.html">Here</a> is a more detailed information and are examples of using  this feature.</p>
 <p><strong><em>Important notes</em></strong>:</p>
@@ -158,8 +199,10 @@
 <hr>
     <p>Don&rsquo;t use a global variable called '<strong>g</strong><em>'</em> in your scripts (written in <em>JavaScript</em> only) to be run from the batch processor because it&rsquo;s used for data exchange between the primary and secondary scripts.</p>
     <p><img src="batch_process_scripts_14.png" width="241" height="177" alt=""/></p>
-    <p>Use <strong>g.doc</strong> variable to send the current  document from the batch processor to a secondary script. You should use it with  the <strong>all open documents</strong> option selected, otherwise, it will not work correctly.  With all other options, you can alternatively use <em>app.activeDocument </em>or <em>app.documents[0]</em>.</p>
-    <p>You can get feedback from your script using global <strong>g.WriteToFile()</strong> function. It has only one argument: the string that will be written  onto the log file on the desktop. <a href="logging_example/logging_example.html">Here is an example</a> of how to use it.</p>
+    <p>Use <strong>g.doc</strong> variable to send the current  document from the batch processor to a secondary script. It always refers to the document being processed, whatever option you choose, so I recommend using it instead of <em>app.activeDocument </em>or <em>app.documents[0]</em>: in the invisible mode, and with the <strong>all open documents</strong> option, the document being processed isn&rsquo;t necessarily the active one.</p>
+    <p>You can get feedback from your script using global <strong>g.WriteToFile()</strong> function. It has only one argument: the string that will be written  onto the log file on the desktop. <a href="logging_example/logging_example.html">Here is an example</a> of how to use it. <strong>g.WriteError()</strong> works the same way, but marks the line as an error, which is also counted in the final report. Both write only if <strong>Create log file on the desktop</strong> is on.</p>
+    <p>Don&rsquo;t close <strong>g.doc</strong> in your script: the batch processor saves (if <strong>Save documents on closing</strong> is on) and closes it itself.</p>
+    <p><strong>g.doc</strong>, <strong>g.arguments</strong> and <strong>g.WriteToFile()</strong> are available only in scripts written in <em>JavaScript</em> (<em>jsx</em>, <em>js</em>, <em>jsxbin</em>). <em>AppleScript</em>, <em>Visual Basic Script</em> and <em>UXP</em> scripts run separately: they work on the active document, so turn off the invisible mode for them.</p>
 <p>When the files are batch processed, all warnings (e.g. missing fonts, links, etc.) are turned off.</p>
     <p>At the end the final report pops-up telling  you the total number of documents processed, the time it took and, if errors  occur, their number.</p>
     <p><img src="batch_process_scripts_7.png" width="296" height="152" alt=""/></p>
@@ -179,7 +222,7 @@ To solve such a problem:</p>
       <li>Select InDesign as the target in the top left  corner</li>
     </ul>
     <p><a href="batch_processor.zip">Click here</a> to download the <strong>latest version</strong> of the script.</p>
-    <p>From time to time, I find bugs and fix them. There&rsquo;s a small possibility that fixing a bug would break something else. For example, in corona times, I can&rsquo;t get to my office to test it on Mac. If this happens, you can download<strong> previous versions</strong> <a href="batch_processor_version_history.zip">from here</a>.</p>
+    <p id="version_history">From time to time, I find bugs and fix them. There&rsquo;s a small possibility that fixing a bug would break something else. For example, in corona times, I can&rsquo;t get to my office to test it on Mac. If this happens, you can download<strong> previous versions</strong> <a href="batch_processor_version_history.zip">from here</a>.</p>
 <p>And finally <strong><em>one more  note</em></strong>: <a href="../../tips/indesign_script/all/not_authorized_to_send_apple_events_error/not_authorized_to_send_apple_events_error.html">why with some older InDesign versions AppleScript doesn&rsquo;t work anymore when run from the batch processor?</a> (In latest versions it works as expected).</p>
 <hr/>
 <p>See also <em>Peter Kahrel's</em> <a href="https://creativepro.com/files/kahrel/indesign/batch_convert.html">Batch-process (convert/export/import) documents</a> script.</p>
