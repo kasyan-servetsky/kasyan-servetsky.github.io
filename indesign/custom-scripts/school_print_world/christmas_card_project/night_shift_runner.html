@@ -76,7 +76,7 @@
     <ul>
       <li>sets <code>app.scriptPreferences.userInteractionLevel</code> to <code>NEVER_INTERACT</code>, so no missing-font or missing-link warning can stop it, and restores it at the end in a <code>finally</code> block;</li>
       <li>never calls <code>alert()</code>: an error is written to the log, and then the script <em>throws</em> instead of exiting, so the <code>catch</code> around the current school or class skips just that item and goes on with the next one;</li>
-      <li>writes its logs to the desktop (there&rsquo;s no open document to put a <em>Logs</em> folder next to), and at the end a run summary: one line per school with the number of errors and PDFs.</li>
+      <li>writes its logs to the desktop (there&rsquo;s no open document to put a <em>Logs</em> folder next to), and at the end a run summary: one line per school with the number of errors and PDFs. The script name and version are part of the file names: <em>Christmas cards - 14.1 - Log.txt</em>, <em>Christmas cards - 14.1 - Error Log.txt</em> and <em>Christmas cards - 14.1 - Run summary.txt</em>.</li>
     </ul>
 
     <h2>The runner</h2>
@@ -104,8 +104,9 @@ End If</pre>
     <ul>
       <li><code>DoScript</code> doesn&rsquo;t return until the main script has finished. The runner simply waits for hours on that line.</li>
       <li>The runner keeps its own log, <em>C:\NightShiftRunner\Logs\vbs_run.log</em>, in a place that&rsquo;s always writable. It&rsquo;s the first thing to look at when something goes wrong, because it shows whether InDesign started at all and whether <code>DoScript</code> failed.</li>
-      <li>The same runner file works on every computer: it looks for the project folder (the one with <em>Christmas cards - Main.jsx</em>) in a few known places and picks the schools folder the same way the main script does. The only things to edit are a couple of constants at the top.</li>
-      <li>When the main script is done, the runner starts the <a href="output_checker.html">Output Checker</a>, so in the morning every school has a short report saying whether it&rsquo;s ready to print.</li>
+      <li>The same runner file works on every computer: it looks for the project folder (the one with <em>Christmas cards - Main.jsx</em>) in a few known places: first its own folder, then the folder above it. There&rsquo;s only one constant at the top, for the case when the scripts are somewhere else. The log shows which main script it found and whether the task can see <em>H:\Templates</em>.</li>
+      <li>If InDesign is already open, the runner attaches to it and leaves it open at the end, so a night run never closes the InDesign someone was working in.</li>
+      <li>The runner starts only the main script. The <a href="output_checker.html">Output Checker</a> is run separately, when the print files are ready.</li>
     </ul>
 
     <h2>Setting up the task</h2>
@@ -125,9 +126,13 @@ End If</pre>
     <ul>
       <li>the runner couldn&rsquo;t find the main script (a path written for another computer);</li>
       <li>the main script couldn&rsquo;t find its <em>Templates</em> or schools folder &mdash; very often a mapped network drive that the scheduled task can&rsquo;t see;</li>
-      <li>there was nothing to process in the selected folder.</li>
+      <li>there was nothing to process in the selected folder. If the main folder has no school folders at all, the <em>Error Log</em> says &ldquo;No school folders found in the Main folder&rdquo;;</li>
+      <li>the settings were saved by another version of the script. They are stored under the script name with its version, so after an update the main script doesn&rsquo;t find them and uses the defaults, with <strong>Run unattended</strong> off. Run <em>Settings</em> once after every update.</li>
     </ul>
     <p>Both logs tell you which: the runner&rsquo;s <em>vbs_run.log</em> and the main script&rsquo;s <em>Error Log</em> on the desktop. In the <strong>History</strong> tab of the task, look at the times of &ldquo;Task Started&rdquo; and &ldquo;Task completed&rdquo;: if they are in the same second, the runner didn&rsquo;t even get as far as waiting for the main script.</p>
+    <h3>&ldquo;Finished&rdquo; is not the same as &ldquo;worked&rdquo;</h3>
+    <p>My client&rsquo;s runner log looked fine for weeks: every night it ended with &ldquo;Script executed successfully&rdquo;. But each run ended 0&ndash;9 seconds after it started, and no school takes 9 seconds. The runner had done its job; the main script had started and stopped at once. So when you read <em>vbs_run.log</em>, look at the times, not only at the last line, and then open the main script&rsquo;s logs from the same night to see why it stopped.</p>
+    <p>The same log showed one more clue. Several runs wrote &ldquo;launching a new one&rdquo; and got the InDesign version in the same second, while a cold start of InDesign on that computer takes 4&ndash;7 seconds. So InDesign was most likely already open, and the check for a running InDesign had missed it.</p>
     <h3>Test it during the day</h3>
     <p>You don&rsquo;t have to wait for 2 a.m. Set the trigger a minute ahead, or right-click the task and choose <strong>Run</strong>. A daytime test is also a good diagnosis: during the day, the network drives are connected and the other computers are awake, so if it fails then, the problem is in the setup, not in something that happens only at night.</p>
     <p>Another test is to run the runner by hand in a <em>Command Prompt</em>:</p>
@@ -135,6 +140,7 @@ End If</pre>
     <p>If it works there but not from the <em>Task Scheduler</em>, the problem is in the task&rsquo;s settings (privileges, session, drives). If it fails there too, you see the error on the screen.</p>
     <h3>&ldquo;How do you want to open this file?&rdquo;</h3>
     <p>If Windows asks at night which program to use to open a file, some task is starting a <em>.vbs</em> or <em>.jsx</em> file directly instead of through <em>wscript.exe</em> &mdash; often an old copy of the task left over from an earlier test. Don&rsquo;t pick a program: Windows will remember the choice. Close the window, look through the whole <em>Task Scheduler Library</em> list, and disable the task you don&rsquo;t need.</p>
+    <p>That&rsquo;s exactly what happened to my client. Besides the night task, there was a forgotten one called &ldquo;InDesign Headless Runner&rdquo;, which started <em>HeadlessRunner.jsx</em> directly every day at 04:00. Windows doesn&rsquo;t know which program opens a <em>.jsx</em> file, so it asked every morning. Disabling that task was the whole fix.</p>
 
     <h2>What it doesn&rsquo;t solve</h2>
     <p>The runner starts the job, but if InDesign freezes in the middle of a run, the runner freezes with it: it&rsquo;s waiting on the <code>DoScript</code> line. I wrote about the causes in <a href="indesign_stops_responding.html">When InDesign stops responding</a>, and about the safety net for it in <a href="watchdog.html">Watchdog</a>.</p>
