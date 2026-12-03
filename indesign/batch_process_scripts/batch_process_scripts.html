@@ -65,8 +65,9 @@
   <div class="main">
     <h1>Batch processor</h1>
     <p>The script was written  and tested in InDesign 2024 on Windows 10 and on Mac. <br />
-    <a href="batch_processor.zip">Click here</a> to download the latest<strong> version 5.6</strong> which besides <strong>JavaScript</strong> (<em>jsx / js / jsxbin</em>), also supports <strong>AppleScript </strong>(<em>scpt</em>), <strong>Visual Basic Script</strong> (<em>vbs</em>) and <strong>UXP Script</strong> (<em>idjs</em>)<strong>.</strong> See <a href="#whats_new">what&rsquo;s new</a> in versions 5.5 and 5.6.</p>
-    <!-- TODO: check the line above "written and tested in InDesign 2024 on Windows 10 and on Mac" after testing 5.6 -->
+    <a href="batch_processor.zip">Click here</a> to download the latest<strong> version 5.7</strong> which besides <strong>JavaScript</strong> (<em>jsx / js / jsxbin</em>), also supports <strong>AppleScript </strong>(<em>scpt</em>), <strong>Visual Basic Script</strong> (<em>vbs</em>) and <strong>UXP Script</strong> (<em>idjs</em>)<strong>.</strong> See <a href="#whats_new">what&rsquo;s new</a> in versions 5.5&ndash;5.7.</p>
+    <!-- TODO: 5.6 and 5.7 were tested (automated) in InDesign 2024 on Windows 10 only; check "and on Mac" above after testing on a Mac -->
+    <!-- TODO: the dialog box wasn't tested automatically: try it by hand (see "Test results 5.6.md") -->
     <!-- TODO: if the dialog box has changed since 5.4, replace the screenshot below (batch_process_scripts_1.png) -->
 
     <p><img src="batch_process_scripts_1.png" width="650" height="539" alt=""/></p>
@@ -80,6 +81,13 @@
     </ul>
    <hr>
     <h2 id="whats_new">What&rsquo;s new</h2>
+    <h3>Version 5.7</h3>
+    <ul>
+      <li>When a script fails on a document, the log now says why: for example, <em>failed: Test failure from my_script.jsx</em> or <em>failed: Object is invalid</em>. Before, it said <em>failed: undefined</em>.</li>
+      <li>The log no longer shows a misleading line number: for an error inside InDesign, the line InDesign reports belongs to the batch processor, not to your script.</li>
+      <li>Your settings from version 5.6 (or 5.5) are taken over on the first run.</li>
+    </ul>
+    <p>I tested versions 5.6 and 5.7 with a set of automated tests in InDesign 2024: failing scripts, templates, IDML files, documents from older versions, books, arguments files and the log.</p>
     <h3>Version 5.6</h3>
     <p>This is a bug-fix release. Most of the fixes are about keeping your files safe:</p>
     <ul>
@@ -159,7 +167,7 @@
     <p>Backups created by the script loose their creation &amp; modification dates due  to JavaScript limitations.</p>
 <p>If <strong>Save documents on closing</strong> is on, the documents will be saved before closing.</p>
     <p><em><strong>Important note</strong></em>: the documents that have already been opened before running the script will be saved and remain open. (This feature works in all versions starting from CS5: in earlier versions, all  documents will be closed.)</p>
-<p>If a script fails on a document, the document is not saved: if the batch processor opened it, it is closed without saving; if it was open before, it stays open as it is.</p>
+<p>If a script fails on a document, InDesign undoes that script&rsquo;s changes, the error is written to the log, and the document is not saved: if the batch processor opened it, it is closed without saving; if it was open before, it stays open as it is.</p>
 <p>Documents converted from IDML files or from older versions of InDesign are saved next to their source files:</p>
 <ul>
   <li>An IDML file is saved as <em>Name.indd</em>. If <em>Name.indd</em> already exists, it is overwritten only when <strong>Backup original InDesign documents</strong> is on (the backup is made first) and <em>Name.indd</em> isn&rsquo;t processed in the same batch; otherwise the converted file is saved as <em>Name_converted.indd</em>.</li>
