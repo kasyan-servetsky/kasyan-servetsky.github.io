@@ -65,15 +65,46 @@
   <div class="main">
     <h1>Template for batch processor</h1>
 	  
-	<p>In essence, the script created  from the template knows whether it&rsquo;s executed from the <strong>batch processor</strong> or as a<strong> regular script</strong>.<br />
-	  In  other words, if you want to make your script work both in the batch processor and  as a regular script, use this template as a starting point.	  <br /> 
-    The <strong>CalledFromBatchProcessor()</strong> function checks the current stack trace and if it contains <em>&lsquo;[Batch processor&rsquo;</em>, it returns <strong>true</strong>, otherwise &ndash; <strong>false</strong>.</p>
-	<p>With the <strong>all  open documents</strong> option selected, make sure to use the <strong>g.doc</strong> variable to send the  <strong>current document</strong> from the <em>primary</em> to the <em>secondary</em> script, otherwise, it will not  work correctly. With all other options, you can alternatively use <em>app.activeDocument </em>or <em>app.documents[0]</em>. If the script is called from the batch processor and the<strong> g.doc </strong>variable is sent from it, the <strong>doc</strong> variable is set to <strong>g.doc</strong>. If something goes wrong, though it&rsquo;s hardly possible, an error message is written to the log: &quot;<em>ERROR: 'g.doc == null' - Failed to get the document to process.&quot;</em> <br />
-  If the script is run as a regular one &mdash; from the <em>Scripts panel</em> or <em>ESTK</em> &mdash; the <strong>doc</strong> variable is set to<em> the current document</em>.</p>
-	<p><img src="template-1.png" width="803" height="470" alt=""/></p>
-	<p>Also, the template shows how to handle arguments: the parameters that can be optionally sent from the primary script (the batch processor) to the secondary script. <a href="../arguments_file/arguments_file.html">See here</a> more on the arguments.<br />
-    If you execute the script directly from InDesign, arguments are unavailable. If from the batch processor, some parameters can be skipped or you may not send arguments at all. For that reason, you should set default parameters.</p>
-	<p><img src="template-2.png" width="626" height="359" alt=""/></p>
+	<p>In essence, the script created from the template knows whether it&rsquo;s executed from the <strong>batch processor</strong> or as a <strong>regular script</strong> (from the <em>Scripts</em> panel or a code editor).<br />
+	  In other words, if you want to make your script work both in the batch processor and as a regular script, use this template as a starting point. Put your code into the <strong>Main</strong> function and use the <strong>doc</strong> variable for the document.</p>
+	<ul>
+	  <li>Run from the <strong>batch processor</strong>, the script works on <strong>g.doc</strong> &mdash; the document being processed &mdash; takes its settings from the arguments file and writes its messages to the batch processor&rsquo;s log.</li>
+	  <li>Run as a <strong>regular script</strong>, it works on the active document, uses the default settings and shows its messages in alerts. Edit &gt; Undo undoes the whole script in one step.</li>
+	</ul>
+	<p>The <strong>CalledFromBatchProcessor()</strong> function decides which of the two it is: it returns <strong>true</strong> if the batch processor&rsquo;s global object <strong>g</strong> is there (with its <em>g.WriteToFile</em> function and the <em>g.doc</em> and <em>g.arguments</em> properties), otherwise &ndash; <strong>false</strong>.</p>
+<pre>function CalledFromBatchProcessor() {
+	return (typeof g == &quot;object&quot; &amp;&amp; g != null &amp;&amp;
+		typeof g.WriteToFile == &quot;function&quot; &amp;&amp;
+		&quot;doc&quot; in g &amp;&amp;
+		&quot;arguments&quot; in g);
+}</pre>
+	<p>Always use <strong>doc</strong> (it&rsquo;s set to <strong>g.doc</strong> in the batch processor), never <em>app.activeDocument</em>: with the <strong>all open documents</strong> option or in invisible mode, the document being processed is not the active document.</p>
+	<h2>Arguments</h2>
+	<p>The template also shows how to handle arguments: the parameters that can be optionally sent from the batch processor to the script. <a href="../arguments_file/arguments_file.html">See here</a> more on the arguments.<br />
+    If you run the script directly from InDesign, there are no arguments. From the batch processor, some of them can be skipped, or you may not send arguments at all. For that reason, give every setting a default value. The <strong>GetArg</strong> function returns the argument or the default value if it&rsquo;s missing or empty. The strings <em>true</em>, <em>false</em>, <em>null</em> and <em>undefined</em> are converted to the real values.</p>
+<pre>function Main() {
+	var myParameter = GetArg(0, &quot;My default value&quot;); // the first argument, or the default value
+
+	// Do something here
+	Report(myParameter); // to the log in the batch processor, in an alert otherwise
+}</pre>
+	<h2>Errors</h2>
+	<p>If something goes wrong, just let the error happen or throw one yourself: <code>throw new Error(&quot;Text&quot;);</code>. The template adds the line number and passes the error on:</p>
+	<ul>
+	  <li>In <a href="../batch_process_scripts.html">Batch processor</a> 5.7 and later, InDesign undoes the script&rsquo;s changes, the error is written to the log and counted in the final report, the document is not saved, and the batch goes on with the next document. For example: <em>ERROR: script 'My script.jsx' failed: Object is invalid, line: 61 -- A.indd</em></li>
+	  <li>Versions 5.5 and 5.6 log the error and count it in the report; 5.4 and earlier write it to the log.</li>
+	  <li>As a regular script, the changes are undone and the error is shown in an alert with the line number. Set <strong>debug = true</strong> to let the error stop in the debugger right on its line.</li>
+	</ul>
+	<p>When the script runs from the batch processor, don&rsquo;t show alerts or dialogs (they stop the batch until someone clicks OK), don&rsquo;t call <em>exit()</em>, and don&rsquo;t save or close the document: the batch processor does it.</p>
+	<h2>What&rsquo;s new in 2.0</h2>
+	<ul>
+	  <li>Errors are no longer hidden from the batch processor. The previous version caught every error and only wrote a line to the log, so the batch processor didn&rsquo;t count it, saved the half-processed document and ran the remaining scripts of the set.</li>
+	  <li>The arguments are copied. The previous version converted <em>&quot;true&quot;</em>/<em>&quot;false&quot;</em> inside the batch processor&rsquo;s own <strong>g.arguments</strong>, so the next scripts of a set got booleans instead of the original strings.</li>
+	  <li>The batch processor is recognized by its <strong>g</strong> object, not by its file name: a renamed batch processor made the script think it was a regular script.</li>
+	  <li>Everything is inside a function: with Batch processor 5.4, the script&rsquo;s functions and variables stayed in memory, and the next script of a set could pick them up.</li>
+	  <li>A regular script is undone in one step; errors show the right line number; the new <strong>GetArg</strong> function; no <em>eval</em>.</li>
+	</ul>
+	<p>I tested it in InDesign 2024 on Windows 10 with Batch processor 5.4&ndash;5.7 and as a regular script.</p>
 	  
       <p><a href="template_for_batch_processor.zip">Click here</a> to download the template. </p>
       <p>Back to the main <a href="../batch_process_scripts.html">Batch processor</a> page</p>
