@@ -23,14 +23,14 @@
     <li><a href="../../../personal/contact.html">Contact</a></li>
   </ul>
 </li>
-      <li><a href="../../../tips/all/tips_tricks.html" class="MenuBarItemSubmenu">Tips &amp; Tricks</a>
+      <li><a href="../../../tips/tips_tricks.html" class="MenuBarItemSubmenu">Tips &amp; Tricks</a>
         <ul>
-          <li><a href="../../../tips/all/tips_tricks.html">Tips &amp; Tricks</a></li>
-          <li><a href="../../../tips/all/scripting_resources.html">Scripting resources</a></li>
-          <li><a href="../../../tips/all/info_for_beginners.html">Information for beginners</a></li>
-          <li><a href="../../../tips/all/miscellaneous_scripting_tips.html">Miscellaneous scripting tips &amp; tricks</a></li>
+          <li><a href="../../../tips/tips_tricks.html">Tips &amp; Tricks</a></li>
+          <li><a href="../../../tips/scripting_resources.html">Scripting resources</a></li>
+          <li><a href="../../../tips/info_for_beginners.html">Information for beginners</a></li>
+          <li><a href="../../../tips/miscellaneous_scripting_tips.html">Miscellaneous scripting tips &amp; tricks</a></li>
 		  <li><a href="../../../tips/indesign_usage/indesign_usage_tips.html">InDesign usage tips</a></li>
-          <li><a href="../../../tips/all/useful_links.html">Useful links</a></li>
+          <li><a href="../../../tips/useful_links.html">Useful links</a></li>
         </ul>
       </li>
       <li><a class="MenuBarItemSubmenu" href="../../../snippets/snippets.html">Useful snippets</a>
@@ -66,7 +66,7 @@
     <h1>Writing info to link&rsquo;s metadata in InDesign</h1>
     <h2>Part 1</h2>
 <p>At first glance, this may seem impossible: all the properties in the <a href="https://www.indesignjs.de/extendscriptAPI/indesign-latest/#LinkMetadata.html">linkXmp</a> (LinkMetadata) are read-only. If we open the <strong>XMP File info </strong>dialog from the <em>Links</em> panel, we can read it but can&rsquo;t change it.</p>
-<p>Applying metadata via the <strong>AdobeXMPScript library</strong> directly from InDesign is problematic because of the <a href="../../../tips/indesign_script/all/adobe_xmp_script_library_bug.html">bug</a> in the recent version. (I wonder if it has been in the latest version of InDesign 2023).</p>
+<p>Applying metadata via the <strong>AdobeXMPScript library</strong> directly from InDesign is problematic because of the <a href="../../../tips/indesign_script/adobe_xmp_script_library_bug.html">bug</a> in the recent version. (I wonder if it has been in the latest version of InDesign 2023).</p>
 <p>A client asked me to write a script where the content of a paragraph goes to the <strong>document title</strong> metadata field:</p>
 <p><em>&ldquo;What I need is tool, that copy all the text from the paragraph where picture is linked and paste that text to the picture file metadata filed.<br /> Picture is always anchored to the beginning of the paragraph. If there is another object anchored to the end of same paragraph, it should be ignored.</em></p>
 <p><em>If the picture is linked to empty paragraph some default text will be used to fill that alt tag.<br /> I can change that default text by modifying the script, there is no need for dialog box for that.&rdquo;</em></p>
