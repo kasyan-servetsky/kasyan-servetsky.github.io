@@ -65,7 +65,7 @@
   <div class="main">
     <h1>Christmas card project</h1>
     <p>This is the biggest custom script I&rsquo;ve ever written for InDesign. It was developed for a UK company that turns children&rsquo;s drawings into Christmas products. Every autumn, schools send them pupils&rsquo; drawings, the drawings are scanned, and parents order Christmas cards, calendars, mugs, keyrings and so on with their child&rsquo;s artwork. In a busy season, that&rsquo;s hundreds of schools, thousands of classes and tens of thousands of pupils, and every product has to carry the right picture with the right name, class and school.<br />
-      The project started in 2016 as a small script that read one CSV file per class and made four products. Since then, it has been reworked every year: new products appeared, old ones were dropped, the data moved from CSV files to an Excel workbook, and the script learned to run at night without anyone at the computer. I develop and test it in InDesign 2024 on Windows; the company runs it on several Windows PCs. This season, I can also test it on my Mac: there, the script reads the Excel workbook through AppleScript instead of VBScript.</p>
+      The project started in 2016 as a small script that read one CSV file per class and made four products. Since then, it has been reworked every year: new products appeared, old ones were dropped, the data moved from CSV files to an Excel workbook, and the script learned to run at night without anyone at the computer. I develop and test it in InDesign 2024 and 2026 on Windows; the company runs it on several Windows PCs. This season, I can also test it on my Mac: there, the script reads the Excel workbook through AppleScript instead of VBScript.</p>
     <p><img src="images/card_detail.png" width="720" height="528" alt=""/></p>
     <h2>How it works</h2>
     <p>The script takes three things as input:</p>
@@ -122,6 +122,7 @@
       <li><em>log.jsxinc</em> &mdash; the library for logging.</li>
       <li><em>Christmas cards - Reset.jsx</em> &mdash; clears the stored settings.</li>
     </ul>
+    <p>To see how the main script works inside, function by function, have a look at the <a href="script_map.html">script map</a>: an interactive diagram of a run, from the start down to the PDFs. Click any box to read what that function does and what it calls.</p>
     <p>The usual workflow is: set the options in <em>Settings</em>, then run <em>Main</em>. In the dialog box, you choose what to make (online order forms, old-school order forms, or other products) and which products, select the main folder, and process all folders, only one school or only one class. There are also options to delete InDesign files after export, overwrite existing PDFs, run unattended, work in invisible mode (see below) and write a full log. The full log is slower, so it&rsquo;s off by default, and only errors are logged.</p>
     <!-- TODO: new screenshot of the Settings dialog with the Invisible mode and Full log options -->
     <p><img src="images/settings_dialog.jpg" width="601" height="575" alt=""/></p>
@@ -141,10 +142,18 @@
       <li><strong>Timing log.</strong> Every run writes its own timing log, named with the date and time it started: a line for every step (reading Excel, every product, every N-up, every PDF export, every class and school) with the number of pages and the time it took. This shows exactly where the time goes.</li>
       <li><strong>InDesign files are deleted after each school</strong>, not at the end of the batch, so a finished school folder can be moved while the batch goes on.</li>
     </ul>
+    <h2>What&rsquo;s new in versions 14.4 and 14.5</h2>
+    <ul>
+      <li><strong>Bleed on the N-ups again (14.4).</strong> The print preset has no bleed, so the PDFs that 14.2 and 14.3 made for placing had none either, and the keyrings and magnets on the 21up and 18up sheets couldn&rsquo;t be cut. Now the script switches on the preset&rsquo;s <strong>Use Document Bleed Settings</strong> only for the PDF for placing and switches it off straight afterwards, so the print files are exported exactly as before. The <a href="output_checker.html">Output Checker</a> now also flags keyrings and magnets that have no bleed.</li>
+      <li><strong>Links are checked before every PDF (14.4).</strong> When InDesign can&rsquo;t read a linked file, it leaves it out of the PDF without any warning: one school got its mug and calendar stickers without the background artwork, with white names on a white background. Now, before every export, the script updates the links that are out of date and relinks a missing file from the <em>Links</em> folder next to the templates. If a link is still broken, the print file (and the N-up it would go into) isn&rsquo;t made, and the error log says which file and which link.</li>
+      <li><strong>Settings opens even when the templates can&rsquo;t be found (14.4)</strong>, for example when the network drive isn&rsquo;t connected. The problem is shown at the top of the dialog box, so you can still choose other folders. The main script still stops on it.</li>
+      <li><strong>The &ldquo;Finished&rdquo; message (14.5)</strong> now depends only on the <strong>Run unattended</strong> option: when someone is at the computer, it&rsquo;s always shown.</li>
+    </ul>
     <p>This script was written for a particular company and its workflow, so it won&rsquo;t work for you as it is. But I hope that some of the ideas will be useful if you are building something similar: an automated workflow where InDesign makes thousands of personalised pages from a spreadsheet, a folder of pictures and a set of templates.</p>
 	  
     <h2>Pages about this project</h2>
     <ul>
+      <li><a href="script_map.html">Script map</a></li>
       <li><a href="night_shift_runner.html">Night Shift Runner</a></li>
       <li><a href="watchdog.html">Watchdog</a></li>
       <li><a href="indesign_stops_responding.html">When InDesign stops responding</a></li>

@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Christmas card project: script map</title>
+<style>body{margin:0}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Public+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a press sheet. Each stage is a plate with crop marks; nodes flow top-down; click a node to read its job in the side slug. */
+:root{
+  --paper:#fbfbf8; --plate:#ffffff; --ink:#1b1d22; --muted:#5d6370; --rule:#d9dbe0;
+  --cyan:#0a8fb8; --magenta:#c8236f; --yellow:#b88a00; --key:#1b1d22;
+  --accent:var(--magenta); --accent-soft:#c8236f14; --chip:#eef0f3;
+  --f-display:"Familjen Grotesk","Arial Narrow",Arial,sans-serif;
+  --f-body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#15171b; --plate:#1c1f24; --ink:#e9eaec; --muted:#9aa0ab; --rule:#33373f;
+  --cyan:#43b6dc; --magenta:#ee5c9c; --yellow:#e0b43a; --key:#e9eaec;
+  --accent-soft:#ee5c9c1f; --chip:#262a31; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#15171b; --plate:#1c1f24; --ink:#e9eaec; --muted:#9aa0ab; --rule:#33373f;
+  --cyan:#43b6dc; --magenta:#ee5c9c; --yellow:#e0b43a; --key:#e9eaec;
+  --accent-soft:#ee5c9c1f; --chip:#262a31; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+header{display:grid;gap:10px;margin-bottom:22px}
+.reg{display:flex;gap:6px;align-items:center;font:500 11px/1 var(--f-mono);letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.reg i{width:10px;height:10px;border-radius:50%;display:inline-block}
+h1{font:700 clamp(28px,4.4vw,44px)/1.05 var(--f-display);margin:0;letter-spacing:-.01em;text-wrap:balance}
+.lede{max-width:68ch;color:var(--muted);margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted);margin-top:4px}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.sw{width:14px;height:14px;border-radius:3px;border:1.5px solid var(--rule);background:var(--plate)}
+.sw.br{border-style:dashed;border-color:var(--cyan)}
+.sw.lp{background:var(--accent-soft);border-color:var(--accent)}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;align-items:start}
+.flow{display:grid;gap:22px;min-width:0}
+
+/* plate with crop marks */
+.plate{position:relative;background:var(--plate);border:1px solid var(--rule);padding:18px 18px 20px;border-radius:2px}
+.plate::before,.plate::after{content:"";position:absolute;width:14px;height:14px;border-color:var(--muted);border-style:solid;opacity:.6}
+.plate::before{top:-8px;left:-8px;border-width:0 1px 1px 0}
+.plate::after{bottom:-8px;right:-8px;border-width:1px 0 0 1px}
+.slug{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;align-items:baseline;margin-bottom:12px}
+.slug h2{font:700 20px/1.2 var(--f-display);margin:0}
+.slug .eyebrow{font:500 11px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--stage);display:block;margin-bottom:5px}
+.times{font:500 12px/1 var(--f-mono);padding:5px 8px;border-radius:999px;background:var(--chip);color:var(--ink);white-space:nowrap}
+.plate{--stage:var(--key)}
+.plate[data-c="c"]{--stage:var(--cyan)} .plate[data-c="m"]{--stage:var(--magenta)} .plate[data-c="y"]{--stage:var(--yellow)}
+.plate{border-top:3px solid var(--stage)}
+
+.rows{display:grid;gap:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;position:relative;padding-bottom:20px}
+.row:last-child{padding-bottom:0}
+.row:not(:last-child)::after{content:"";position:absolute;left:22px;bottom:3px;width:1.5px;height:14px;background:var(--muted)}
+.row:not(:last-child)::before{content:"";position:absolute;left:18px;bottom:0;border:4.5px solid transparent;border-top:6px solid var(--muted);border-bottom:0}
+.row.branch{padding:10px;border:1.5px dashed var(--cyan);border-radius:6px;margin-bottom:20px;padding-bottom:10px}
+.row.branch:not(:last-child)::after{bottom:-17px}
+.row.branch:not(:last-child)::before{bottom:-20px}
+.row.branch .cond{flex-basis:100%;font:500 11.5px/1.3 var(--f-mono);color:var(--cyan)}
+.row.loop{background:var(--accent-soft);border-radius:6px;padding:10px;margin-bottom:20px}
+.row.loop .cond{flex-basis:100%;font:500 11.5px/1.3 var(--f-mono);color:var(--accent)}
+.row.loop:not(:last-child)::after{bottom:-17px}
+.row.loop:not(:last-child)::before{bottom:-20px}
+
+.node{appearance:none;font:inherit;text-align:left;cursor:pointer;background:var(--plate);color:var(--ink);border:1.5px solid var(--rule);border-radius:6px;padding:8px 11px;min-width:0;max-width:100%;display:grid;gap:2px;transition:border-color .12s,transform .12s}
+.node:hover{border-color:var(--stage)}
+.node:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.node[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.node .fn{font:500 13px/1.25 var(--f-mono);overflow-wrap:anywhere}
+.node .what{font-size:12.5px;color:var(--muted);line-height:1.3}
+.node.jump .fn::after{content:" ↓";color:var(--stage)}
+.node.back .fn::after{content:" ↑";color:var(--stage)}
+.ver{display:inline-block;font:500 10.5px/1 var(--f-mono);padding:3px 5px;border-radius:3px;background:var(--accent-soft);color:var(--accent);margin-left:6px;vertical-align:1px}
+.node .ver{justify-self:start;margin:2px 0 0}
+
+/* side slug */
+aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);background:var(--plate);border:1px solid var(--rule);border-top:3px solid var(--accent);padding:18px;border-radius:2px;max-height:calc(100vh - 32px);overflow:auto}
+aside .k{font:500 11px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+aside h3{font:500 18px/1.25 var(--f-mono);margin:6px 0 4px;overflow-wrap:anywhere}
+aside .loc{font:400 12.5px/1.3 var(--f-mono);color:var(--accent);margin-bottom:12px}
+aside p{margin:0 0 10px}
+aside ul{margin:0 0 10px;padding-left:18px}
+aside li{margin-bottom:4px}
+aside code,.note code{font:400 12.5px var(--f-mono);background:var(--chip);padding:1px 5px;border-radius:3px}
+aside .calls{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+aside .calls button{font:500 12px var(--f-mono);border:1px solid var(--rule);background:var(--chip);color:var(--ink);border-radius:4px;padding:4px 7px;cursor:pointer}
+aside .calls button:hover{border-color:var(--accent)}
+.close{display:none}
+
+/* pupil row strip */
+.strip-wrap{overflow-x:auto;margin-top:6px}
+.strip{display:grid;grid-template-columns:repeat(11,minmax(60px,1fr));gap:3px;min-width:720px;font-size:12px}
+.cell{background:var(--chip);border-radius:3px;padding:6px 6px 7px;display:grid;gap:2px}
+.cell b{font:500 12px var(--f-mono);color:var(--stage)}
+.cell.added{background:var(--accent-soft)}
+.cell.added b{color:var(--accent)}
+.note{color:var(--muted);font-size:13.5px;margin:10px 0 0;max-width:72ch}
+
+@media (max-width:920px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  aside{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:58vh;border-radius:12px 12px 0 0;z-index:20;
+    padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px #0003}
+  aside[data-open="false"]{display:none}
+  .close{display:block;position:absolute;top:10px;right:max(12px,env(safe-area-inset-right,0px));font:500 12px var(--f-mono);background:var(--chip);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:5px 9px;cursor:pointer}
+}
+@media (prefers-reduced-motion:reduce){.node{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="reg"><i style="background:var(--cyan)"></i><i style="background:var(--magenta)"></i><i style="background:var(--yellow)"></i><i style="background:var(--key)"></i> Christmas card project · version 14.5 · 21 November 2026</div>
+    <h1>How the Christmas cards script runs</h1>
+    <p class="lede">Read from top to bottom: how a run starts, then the loops that go one level deeper each time (school → class → product), down to the PDFs. Click any box to see what that function does, where it is in the code, and what it calls.</p>
+    <div class="legend">
+      <span><span class="sw"></span>function, called in order</span>
+      <span><span class="sw br"></span>branch: only one path runs</span>
+      <span><span class="sw lp"></span>loop or "each enabled" set</span>
+      <span style="font-family:var(--f-mono)">↓ goes to a deeper stage · ↑ back up</span>
+      <span><span class="ver">14.4</span>new or changed since 14.1</span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="flow" id="flow"></div>
+    <aside id="panel" data-open="false" aria-live="polite">
+      <button class="close" id="close" type="button">Close</button>
+      <div id="detail"></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+var F={M:"Main.jsx",L:"Lib.jsxinc",S:"Settings.jsx",R:"Reset.jsx",N:"NightShiftRunner.vbs",G:"log.jsxinc"};
+var N={}; // id -> node
+function n(id,fn,file,line,what,text,calls,cls,ver){N[id]={id:id,fn:fn,file:file,line:line,what:what,text:text,calls:calls||[],cls:cls||"",ver:ver||""};return id}
+
+var stages=[
+{c:"k",eyebrow:"Stage 0 · Start",title:"Starting a run",times:"× 1",rows:[
+ {t:"set",cond:"Four entry points; Settings, Main and Reset share the Lib",items:[
+  n("settings","Settings.jsx",F.S,1,"Dialog only","<p>Shows the settings dialog and nothing else. When you click OK, it saves the settings object into InDesign with <code>app.insertLabel(\"Kas_\" + scriptName, set.toSource())</code>.</p><p>It never processes a school.</p>",["getfolders"]),
+  n("mainjsx","Main.jsx",F.M,1,"Runs headless","<p>Shows no dialog. It reads the label that Settings saved and runs with <code>NEVER_INTERACT</code>, so it can work at night with nobody at the computer.</p>",["getfolders"]),
+  n("night","NightShiftRunner.vbs",F.N,1,"Task Scheduler, 02:00","<p>Windows Task Scheduler starts this VBScript. It attaches to InDesign through COM (or launches it) and calls <code>DoScript</code> on <code>Christmas cards - Main.jsx</code>.</p><p>After the run it copies the script's logs (Log, Error Log, Run summary, Timing) into a folder named with the date and time of the run.</p><p>Known pitfalls (sleep, first-run dialogs, hangs) are listed in <code>InDesign_NightBatch_Summary.txt</code>.</p>",["mainjsx"]),
+  n("reset","Reset.jsx",F.R,1,"Clears settings","<p>Removes the saved settings label. It has its own copy of <code>scriptName</code> (<code>\"Christmas cards - 14.5\"</code>), which must match the Lib, or Reset will clear the wrong label.</p>")
+ ]},
+ {items:[n("getfolders","GetFolderPaths()",F.L,119,"Picks Main + Templates paths","<p>Chooses the folders:</p><ul><li>Windows, the developer's PCs: the Dropbox copy of the project (<code>Schools/</code>, <code>Templates/</code>)</li><li>Windows, any other user: the client's network drive <code>H:</code></li><li>Mac (testing only): the Dropbox copy, built from <code>$.getenv(\"HOME\")</code></li></ul><p>The default Main folder is only used for new settings: the Settings dialog chooses the real one.</p>",["precheck"])]},
+ {items:[n("precheck","PreCheck()",F.L,60,"Checks templates + PDF preset","<p>Loads the saved settings (<code>GetDialogSettings</code>, Lib line 150) first, because error handling needs to know whether the run is unattended.</p><p>Then checks:</p><ul><li>every required <code>.indt</code> in <code>Templates/</code></li><li>the \"SCCP Quality\" PDF preset</li><li>on Mac, stops unless <code>debug</code> is on</li></ul><p>For Main, any problem goes to <code>ReportFatal()</code> (line 110) and the run stops before anything is opened. So does \"All schools\" without a valid Main folder.</p>",["callername","reportfatal"],"","14.4")]},
+ {t:"branch",cond:"CallerName() — which script started me?",items:[
+  n("createdialog","CreateDialog(problems)",F.S,26,"If caller = Settings","<p>Builds the ScriptUI dialog: what to make (<code>rbMake</code>), what scope (<code>rbProcess</code>), which products, the Main folder and the one-school / one-class folder, and the options: delete InDesign files, overwrite existing PDFs, run unattended, invisible mode, full log.</p><p>Since 14.4 the dialog opens even when PreCheck found problems (e.g. drive <code>H:</code> not connected): they are shown in a <b>Warning</b> panel at the top, so other folders can still be chosen. Main still stops on them.</p>",[],"","14.4"),
+  n("main","Main()",F.M,94,"Otherwise","<p>The run itself. Sets InDesign up for a silent run and hands off to Stage 1.</p>",["setup"],"jump")
+ ]}
+]},
+{c:"k",eyebrow:"Stage 1 · Main()",title:"One run",times:"× 1",rows:[
+ {items:[n("setup","Prepare InDesign + logs",F.M,97,"NEVER_INTERACT, timing log","<ul><li>Applies the <b>Full log</b> checkbox (<code>_log.errOnly</code>).</li><li>Switches the PDF preset's bleed back off in case a crash left it on (see <code>ExportPdfForPlacing</code>).</li><li>Sets <code>userInteractionLevel = NEVER_INTERACT</code>, so no missing-font or link dialog can block the run, and turns off \"View PDF after export\".</li><li>Builds the two-bar progress window.</li><li>Starts the timing log (<code>StartTimingLog</code>) and stores InDesign's place preferences (<code>StorePlacePrefs</code>).</li></ul><p>The settings are written to the log.</p>",["timing"],"","14.2")]},
+ {t:"branch",cond:"set.rbProcess — scope",items:[
+  n("all","0 · All schools",F.M,133,"Loop over Main folder","<p><code>GetSubfolders(mainFolder)</code> gives one folder per school. <code>GetTotalNumberOfClasses</code> sizes the progress bar.</p><p>Each school runs inside its own <code>try/catch</code>, so one broken school is logged and the loop moves on. After each school: a timing line, a run-summary line, and (if <b>Delete InDesign files</b> is on) <code>DeleteSchoolInddFiles</code>.</p>",["processschool","delindd"],"jump"),
+  n("oneschool","1 · ProcessOneSchool()",F.M,1489,"Folder saved in Settings","<p>Uses <code>set.oneFolderPath</code> (<code>GetOneFolder</code>, line 1474). It asks for a folder only if none is saved and the run is attended.</p>",["processschool"],"jump"),
+  n("oneclass","2 · ProcessOneClass()",F.M,1515,"One Scans/<class> folder","<p>Processes a single class folder. It reads the workbook and builds <code>obj</code> the same way, runs <code>ProcessClass</code> for that class, then the Keyring, Fridge magnet and sticker 8-ups for it.</p>",["processclass"],"jump")
+ ]},
+ {items:[n("delindd","DeleteSchoolInddFiles()",F.M,4520,"After each school","<p>Deletes the school's <code>Indd-files/</code> folder (and the PDFs for placing in it) right after the school is done, so a finished school folder can be moved while the batch goes on. Documents still open from that folder are closed without saving first.</p><p>With <code>debug</code> on, nothing is deleted.</p>",[],"","14.2")]},
+ {items:[n("summary","AddToRunSummary()",F.M,232,"Errors + PDFs per school","<p>After each school it records the difference in <code>_log.errCount</code> and <code>exportedPdfCount</code>.</p>")]},
+ {items:[n("cleanup","CleanUp()",F.M,4492,"Only if cbDeleteInDesignFiles","<p>Deletes what's left at the end: the INDDs of a 'One school' / 'One class' run and the \"Stuff for all schools\" folder. Kept when <code>debug</code> is on.</p>")]},
+ {items:[n("writesum","WriteRunSummary()",F.M,240,"<scriptName> - Run summary.txt","<p>Writes one line per school (OK / ERRORS, PDFs, errors) to the log folder, so the morning check takes one look.</p>")]},
+ {items:[n("finished","\"Finished\" alert",F.M,195,"Only when attended","<p>The time is always written to the log. The alert is shown only when <b>Run unattended</b> is off. Before 14.5, <code>debug</code> on hid it too, so attended debug runs ended silently.</p>",[],"","14.5")]},
+ {items:[n("restore","finally: clean up InDesign",F.M,224,"Always runs","<p>Even after an error:</p><ul><li><code>CloseHiddenDocs()</code> (line 3673): closes windowless documents that this run opened and left open, never another script's or person's</li><li><code>RestorePlacePrefs()</code> (line 3604): gives back InDesign's place page number and crop</li><li><code>RestoreAppState()</code> (Lib line 185): <code>userInteractionLevel</code>, <code>viewPDF</code>, progress window</li></ul>",[],"","14.2")]}
+]},
+{c:"c",eyebrow:"Stage 2 · ProcessSchool()",title:"One school folder",times:"× each school",rows:[
+ {items:[n("processschool","ProcessSchool()",F.M,281,"Entry for one school","<p>Works on one school folder. It needs a <code>Scans/</code> subfolder and an <code>.xlsm</code>.</p><p>If the folder name contains \"daily snags\", the global <code>dailySnags</code> is set to true.</p>",["resetstate","normalize"])]},
+ {items:[n("resetstate","ResetSchoolState()",F.M,268,"Clears per-school globals","<p>Clears the arrays and counters that collect data across classes: checklist docs, sticker files, mug files, and the 1-ups with broken links (<code>brokenLinkFiles</code>).</p><p><b>Any new per-school global must be reset here</b>, or it leaks into the next school.</p>")]},
+ {items:[n("normalize","NormalizeData()",F.M,3772,"Reads the Excel workbook","<p>Calls <code>GetWorkbookData</code> (line 4616), which reads every sheet in one Excel session and gets them back through <code>app.scriptArgs</code>, separated with control characters 29 / 30 / 31 (sheet / row / cell):</p><ul><li>Windows: <code>ReadWorkbookWin</code> (4664) writes a VBScript and runs it with <code>app.doScript</code>; Excel opens the password-protected workbook through COM.</li><li>Mac, testing only: <code>ReadWorkbookMac</code> (4742) does the same through Excel's AppleScript, run by <code>osascript</code>.</li></ul><p>The workbook:</p><ul><li>Sheet 1 \"School Instructions\": totals at fixed cells (G15, G17–G29)</li><li>Sheet 3 \"SCCP USE ONLY\": deadline and payment text</li><li>Sheets 4…N: <b>one sheet per class</b>, 2 header rows, rows stop at a blank column A</li></ul><p>If the workbook can't be read fully, the school is skipped. Timed as \"Read Excel\".</p>",["buildobj"])]},
+ {items:[n("buildobj","BuildObj()",F.M,4043,"Builds obj","<p>Creates <code>obj</code>, which every later function receives. It holds the school data, the current class / product / doc, and per-school counters.</p><p>The pupil-row layout is shown at the bottom of this page.</p>",["prepare"])]},
+ {items:[n("prepare","PrepareFolders()",F.M,4955,"Indd-files/, Print Files/","<p>Creates the output folders and adds the <code>Indd-files/</code> folder to the list for deleting. If a folder can't be created, the school is stopped.</p>")]},
+ {items:[n("common","MakeCommonSchoolDocs()",F.M,1645,"Order forms online, checklists","<ul><li>Order forms online (<code>rbMake = 0</code>): a one-page school document with the school name and the number of classes, made and exported here</li><li>Class order checklist: created now, filled class by class</li><li>Snag order checklist: only for \"daily snags\" folders, filled class by class</li></ul>")]},
+ {items:[n("processclasses","ProcessClasses()",F.M,421,"Every class → Stage 3","<p>Loops over the <code>Scans/&lt;class&gt;/</code> folders and matches each one to a class sheet by name (<code>GetClassSpread</code>, line 4165), then calls <code>ProcessClass</code>. A class without a sheet is logged and skipped; each class has its own <code>try/catch</code>.</p><p>Called a second time with <code>processWholeSchool = true</code> for Keyrings and Fridge magnets.</p>",["processclass"],"jump")]},
+ {items:[n("exportcommon","ExportCommonSchoolDocs()",F.M,1382,"Checklist PDFs","<p>Exports the Class order checklist and Snag order checklist that were filled class by class.</p>",["export1"])]},
+ {t:"loop",cond:"Per-school products · only when rbMake = 2, each if enabled",items:[
+  n("keyring","Keyring → 21-up",F.M,348,"Runs ProcessClasses again","<p><code>CreateKeyring1upDoc</code> (1837) makes one 1-up document for the whole school, <code>ProcessClasses(…, true)</code> fills it from every class (<code>ProcessKeyring1up</code>, 1863), and <code>FinishKeyring</code> (1602) exports its PDF for placing and builds <code>MakeKeyring21up</code> (2508).</p><p>If nobody in the school ordered, the 1-up is deleted.</p>",["processclasses","pdfplace"],"back"),
+  n("magnet","Fridge magnet → 18-up",F.M,361,"Runs ProcessClasses again","<p>Same pattern as Keyring: <code>CreateFridgeMagnet1upDoc</code> (1670), whole-school pass (<code>ProcessFridgeMagnet1up</code>, 1696), then <code>FinishFridgeMagnet</code> (1623) and <code>MakeFridgeMagnet18up</code> (2420).</p>",["processclasses","pdfplace"],"back"),
+  n("cert","MakeCertificateDoc()",F.M,2376,"Certificate","<p>One certificate document for the school, with the funds raised.</p>"),
+  n("box","MakeFinalBoxPackingChecklist()",F.M,2048,"Packing checklist","<p>Fills the Final Box Packing Checklist template from the school totals (<code>MakeFilledSchoolDoc</code>, 1995).</p>"),
+  n("cal8","MakeCalendarSticker8up()",F.M,2797,"From collected stickers","<p>Places the 1-up Calendar sticker files collected in Stage 5 (<code>calendarStickerPlacedFiles</code>) through <code>PlacePage</code>.</p>",["placepage"]),
+  n("mug8","MakeMugSticker8up()",F.M,2704,"From collected stickers","<p>Uses <code>mugStickerPlacedFiles</code>, collected in Stage 5.</p>",["placepage"]),
+  n("mergemugs","MergeMugs()",F.M,3707,"<School> Mugs/ PDF","<p>Merges the mug documents from all classes into one PDF for the school. Runs last. If some classes were skipped because their mug PDF already exists (<code>obj.mugsSkippedClasses</code>), the merged file would miss them, so this is logged.</p>")
+ ]}
+]},
+{c:"m",eyebrow:"Stage 3 · ProcessClass()",title:"One class",times:"× each class",rows:[
+ {items:[n("processclass","ProcessClass()",F.M,496,"Entry for one class","<p>Sets the class and runs every enabled product for it. Timed as \"CLASS TOTAL\" with the number of pupils.</p>",["getimages"])]},
+ {items:[n("getimages","GetImagesForClass()",F.M,578,"Scans for this class","<p>Collects the scanned drawings (<code>*.jpg</code>, without the <code>…D.jpg</code> files). If the number of pupils on the sheet and the number of images differ, an error is logged and processing continues.</p>")]},
+ {t:"branch",cond:"set.rbMake — stage",items:[
+  n("orderforms","0 / 1 · Order forms",F.M,507,"Step one","<p>Only the Order forms product runs (<code>obj.product = \"Order forms\"</code>).</p>",["processproduct"],"jump"),
+  n("products","2 · Products",F.M,511,"Step two","<p>First the checklists (if open):</p><ul><li><code>ProcessSnagOrderChecklist</code> (2242)</li><li><code>ProcessClassOrderChecklist</code> (2079)</li></ul><p>Then the products below, each through <code>ProcessProduct</code>.</p>",["processproduct"])
+ ]},
+ {t:"loop",cond:"Each enabled product → ProcessProduct()",items:[
+  n("p_cc","Christmas cards",F.M,527,"cbChristmasCard","<p>One call to <code>ProcessProduct</code>.</p>",["processproduct"],"jump"),
+  n("p_ccm","Cards with message + 3for2",F.M,533,"Two products","<p>Runs twice: \"Christmas cards with message\" and \"Christmas cards with message 3for2\", which is treated as a separate product with the same template.</p>",["processproduct"],"jump"),
+  n("p_cal","Calendar + Calendar sticker",F.M,544,"Two products","<p>The sticker 1-ups are collected for the per-school 8-up in Stage 2.</p>",["processproduct"],"jump"),
+  n("p_mug","Mugs + Mug sticker",F.M,552,"Two products","<p>Mug documents are collected for <code>MergeMugs</code>; stickers for the 8-up.</p>",["processproduct"],"jump"),
+  n("p_ty","Thank you cards",F.M,560,"cbThankYouCard","<p>One call to <code>ProcessProduct</code>.</p>",["processproduct"],"jump"),
+  n("p_gl","Gift labels",F.M,566,"cbGiftLabel","<p>One call to <code>ProcessProduct</code>.</p>",["processproduct"],"jump")
+ ]}
+]},
+{c:"y",eyebrow:"Stage 4 · ProcessProduct()",title:"One product for one class",times:"× each product",rows:[
+ {items:[n("processproduct","ProcessProduct()",F.M,603,"Template → filled doc","<p>Turns one template into a filled document for one class. Every step below writes a line to the timing log. On any error the product doc is closed with <code>CloseProductDocOnError</code> (3206) and the next product continues.</p>",["checksize","howmany"])]},
+ {items:[n("checksize","GetCheckSizePdfFile()",F.M,4123,"Skip if PDF exists","<p>Finds the PDF this product will end up in (for 1-ups, the multi-up PDF). If it exists and is at least <code>pdfSizeLimit</code> (30 000) bytes, the product is skipped unless <b>Overwrite existing PDFs</b> is on. A smaller file is treated as a failed export and redone.</p>")]},
+ {items:[n("howmany","HowManyOrderedByClass()",F.M,1179,"Skip if nobody ordered","<p>Counts orders for this product in the class. If it's 0, the template isn't opened. Order forms always run.</p>")]},
+ {items:[n("open","OpenDoc() + save to Indd-files/",F.M,647,"Templates/<product>.indt","<p>Every document is opened through <code>OpenDoc()</code> (3299). With <b>Invisible mode</b> on, it's opened without a window (<code>app.open(file, false)</code>), so InDesign has nothing to redraw. A copy is saved in <code>Indd-files/</code>. Order forms also get their master applied (<code>ApplyMasterOrderForms</code>).</p>",["override"],"","14.2")]},
+ {items:[n("processdata","ProcessData()",F.M,734,"One page per pupil","<p>Duplicates the template's first Portrait / Landscape spreads once per pupil, choosing by column A (orientation), and overrides the parent page items (<code>OverrideOnPage</code>). The source spreads are removed afterwards.</p>",["override"])]},
+ {items:[n("place","PlaceImagesOnPages()",F.M,833,"Places the drawings","<p>Places each pupil's scan into the frame on their page (<code>PlaceImages</code>, 4257; <code>GetImageForPage</code>, 4289).</p>")]},
+ {items:[n("fill","FillInTextFrames()",F.M,891,"Name, class, school…","<p>Finds frames by <b>script label</b> (e.g. <code>\"&lt;lineNum&gt;-Byline\"</code>) and fills them.</p><p>Names, classes and schools always go through <code>Blank(val, row[25|26|27])</code>, so values wrapped in <code>**…**</code> in Excel aren't printed.</p>")]},
+ {items:[n("dup","DuplicateRemovePages()",F.M,1046,"× quantity ordered","<p>Multiplies each pupil's pages by the quantity ordered and removes pupils who didn't order. <code>GetColumnPosition</code> (1266) gives the order column and pieces-per-pack. Not used for Order forms and Christmas cards with message.</p>")]},
+ {t:"branch",cond:"Is this product imposed?",items:[
+  n("export1","ExportPDF()",F.M,1317,"1-up PDF (Calendar, Mugs)","<p>Exports the document with the \"SCCP Quality\" preset (no bleed). File name from <code>GetPdfFile</code>. The same function exports every N-up and checklist too. Before exporting it:</p><ul><li>checks that the full path fits Windows' 259-character limit, and logs the real reason if not</li><li>runs <code>CheckLinks</code>: with a broken link the PDF isn't made (<code>missingLinkStopsPdf</code>), and an older PDF of that name is deleted</li></ul><p>A PDF smaller than <code>pdfSizeLimit</code> after export is logged as an error.</p>",["checklinks"],"","14.4"),
+  n("multiup","ProcessMultiUpFiles()",F.M,1409,"→ Stage 5","<p>Exports a PDF of the 1-up for placing, closes the 1-up document and places it into an N-up imposition template.</p>",["pdfplace","mu_of","mu_cc","mu_ccm","mu_ty","mu_gl","mu_st"],"jump")
+ ]}
+]},
+{c:"y",eyebrow:"Stage 5 · ProcessMultiUpFiles()",title:"Imposition onto print sheets",times:"× imposed products",rows:[
+ {items:[n("pdfplace","ExportPdfForPlacing()",F.M,3405,"<1-up> - for placing.pdf","<p>Exports the open 1-up as <code>&lt;INDD name&gt; - for placing.pdf</code> next to it, with the \"SCCP Quality\" preset. The N-up then places pages of this PDF instead of the INDD: placed INDD pages took gigabytes of memory on big schools.</p><ul><li><b>14.4:</b> the preset has no bleed, so its <code>useDocumentBleedWithPDF</code> is switched on just for this export and back off in <code>finally</code>. (14.2 and 14.3 N-ups had no bleed, and keyrings and magnets couldn't be cut.)</li><li><b>14.3:</b> <code>WaitForPdf</code> (3359) waits until the file ends with <code>%%EOF</code> and its size is stable (up to <code>pdfReadyTimeout</code>, 180 s). Otherwise the PDF is deleted and the N-up places the INDD.</li><li><b>14.4:</b> <code>CheckLinks</code> runs first. A 1-up with a broken link goes to <code>brokenLinkFiles</code>, so the N-up it goes into isn't made either.</li></ul><p>With <code>placeAsPdf = false</code> (Lib), only the link check runs.</p>",["checklinks","placepage"],"","14.4")]},
+ {t:"branch",cond:"obj.product",items:[
+  n("mu_of","Order forms → 8-up",F.M,2605,"MakeOrderForms8up()","<p>Places the 1-up Order forms, front and back, into <code>Order forms 8up.indt</code>.</p>",["placepage","export1"]),
+  n("mu_cc","Christmas cards → 4-up",F.M,2888,"MakeChristmasCards4up()","<p>Template <code>Christmas Cards 4up.indt</code>.</p>",["placepage","export1"]),
+  n("mu_ccm","With message → 4-up",F.M,2954,"MakeChristmasCardsWithMessage4up()","<p>Used for both \"with message\" and \"with message 3for2\": outside and inside pages.</p>",["placepage","export1"]),
+  n("mu_ty","Thank you cards → 6-up",F.M,3075,"MakeThankYouCards6up()","<p>Template <code>Thank you cards 6up.indt</code>.</p>",["placepage","export1"]),
+  n("mu_gl","Gift labels → 8-up",F.M,3138,"MakeGiftLabels8up()","<p>Template <code>Gift Labels 8up.indt</code>. The frames fit the page proportionally, so with bleed the label comes out about 8% smaller (85.8 × 57.5 mm): that's what fits the pre-cut label sheets.</p>",["placepage","export1"]),
+  n("mu_st","Mug / Calendar sticker",F.M,1450,"Collected, not imposed yet","<p>The 1-up file and its page count are pushed to <code>mugStickerPlacedFiles</code> / <code>calendarStickerPlacedFiles</code>. The 8-up is made once per school at the end of Stage 2.</p>",["mug8","cal8"],"back")
+ ]},
+ {items:[n("placepage","PlacePage()",F.M,3316,"Every 1-up page goes in here","<p>Every N-up places its pages through <code>PlacePage(frame, inddFile, pageNumber, nupProduct)</code>, never <code>frame.place()</code> directly.</p><ul><li>Places that page of the PDF for placing, if it exists, and checks that its link is normal. Otherwise it places the INDD page, as before 14.2.</li><li>The crop is always <b>with bleed</b>, set explicitly (it used to be InDesign's last place setting). Keyrings and magnets are cut from the bleed size (76 × 51 mm).</li></ul>",[],"","14.2")]},
+ {items:[n("pdfname","GetPdfFile()",F.M,4095,"The only place PDF names are built","<p>Every PDF name comes from here. Output per school folder:</p><ul><li><code>Print Files/</code>: all PDFs</li><li><code>Indd-files/</code>: intermediate INDDs and the PDFs for placing</li><li><code>&lt;School&gt; Mugs/</code>: mug PDFs per class and the merged school file</li></ul>")]}
+]}
+];
+
+// render
+var flow=document.getElementById("flow");
+function nodeBtn(id){var d=N[id];var b=document.createElement("button");b.type="button";b.className="node "+d.cls;b.id="n-"+id;b.setAttribute("aria-pressed","false");
+ b.innerHTML='<span class="fn"></span><span class="what"></span>';b.querySelector(".fn").textContent=d.fn;b.querySelector(".what").textContent=d.what;
+ if(d.ver){var v=document.createElement("span");v.className="ver";v.textContent=d.ver;b.appendChild(v)}
+ b.addEventListener("click",function(){select(id,true)});return b}
+stages.forEach(function(s){
+ var p=document.createElement("section");p.className="plate";p.dataset.c=s.c;
+ p.innerHTML='<div class="slug"><div><span class="eyebrow"></span><h2></h2></div><span class="times"></span></div><div class="rows"></div>';
+ p.querySelector(".eyebrow").textContent=s.eyebrow;p.querySelector("h2").textContent=s.title;p.querySelector(".times").textContent=s.times;
+ var rows=p.querySelector(".rows");
+ s.rows.forEach(function(r){var row=document.createElement("div");row.className="row"+(r.t==="branch"?" branch":(r.t==="loop"||r.t==="set")?" loop":"");
+  if(r.cond){var c=document.createElement("div");c.className="cond";c.textContent=r.cond;row.appendChild(c)}
+  r.items.forEach(function(id){row.appendChild(nodeBtn(id))});rows.appendChild(row)});
+ flow.appendChild(p)});
+
+// pupil row strip
+var strip=document.createElement("section");strip.className="plate";strip.dataset.c="c";
+var cols=[["A","Orientation","P / L"],["B","Design by",""],["C","Child name",""],["E","Class",""],["F","School",""],["G–I","PIN · ref · QR",""],["K–V","Quantities","per product"],["Y","Value pack",""],["25","name hidden","added"],["26","class hidden","added"],["27","school hidden","added"]];
+strip.innerHTML='<div class="slug"><div><span class="eyebrow">Data · one row per pupil</span><h2>What a pupil row looks like</h2></div><span class="times">sheets 4…N</span></div><div class="strip-wrap"><div class="strip"></div></div><p class="note">Each row is an array indexed by Excel column. Indices 25–27 are added by the script: a value wrapped in <code>**…**</code> in Excel means "don\'t print". The script unwraps it for the checklists and sets the flag, and <code>Blank()</code> leaves it off printed products.</p>';
+var st=strip.querySelector(".strip");cols.forEach(function(c){var d=document.createElement("div");d.className="cell"+(c[2]==="added"?" added":"");d.innerHTML="<b></b><span></span>";d.querySelector("b").textContent=c[0];d.querySelector("span").textContent=c[1]+(c[2]&&c[2]!=="added"?" ("+c[2]+")":"");st.appendChild(d)});
+flow.appendChild(strip);
+
+// across-every-stage plate
+var err=document.createElement("section");err.className="plate";err.dataset.c="m";
+err.innerHTML='<div class="slug"><div><span class="eyebrow">Across every stage</span><h2>Safety nets, logs and helpers</h2></div><span class="times">Main · Lib · log.jsxinc</span></div><div class="rows"><div class="row loop"><div class="cond">Errors, logging and checks</div></div></div>';
+var er=err.querySelector(".row");
+[n("log","log()",F.G,4,"> on entry, < on exit","<p>Every function calls <code>log(\">\")</code> at the start and <code>log(\"&lt;\")</code> at the end. Errors use <code>log(eval(_log.msg), true)</code>, which records the function name and line.</p><p>Files: <code>&lt;scriptName&gt; - Log.txt</code> and <code>- Error Log.txt</code>, in <code>Logs/</code> next to the open document, or on the Desktop. With <b>Full log</b> off, only errors are written, and <code>log(\">\")</code> costs almost nothing.</p>"),
+ n("timing","Timing()",F.M,3638,"Timing log, one file per run","<p><code>&lt;scriptName&gt; - Timing &lt;date time&gt;.txt</code>, a new file for every run: one tab-separated line per step (time, since start, school, class, product, step, pages, seconds). Measured: reading Excel, each product step, each N-up, every PDF export, each class, the per-school products, each school.</p><p>Its errors are swallowed: timing must never stop a run.</p>",[],"","14.2"),
+ n("checklinks","CheckLinks()",F.M,3489,"Before every export","<p>Artwork InDesign can't read comes out as <i>nothing</i> in the PDF, with no error. So before every export:</p><ul><li><b>Pass 1, repair:</b> out-of-date links are updated; a missing one is relinked by name from <code>Templates/Links</code> (never a scan).</li><li><b>Pass 2, judge:</b> <code>doc.links</code> is read afresh (updating replaces the graphic and its link) and every link that is still broken, or is a 1-up listed in <code>brokenLinkFiles</code>, is reported.</li></ul><p>Pasteboard items and embedded links are skipped. A link that can't be read is only a warning.</p>",[],"","14.4"),
+ n("override","OverrideOnPage()",F.M,3264,"Needs a window","<p>Uses the \"Override All Parent Page Items\" menu action. In invisible mode it first adds a window to the document (<code>doc.windows.add()</code>), because the menu action needs one, and brings the doc to the front only if it isn't already.</p><p>Not replaced with an object-model override: on some templates that moved frames or stacked them.</p>",[],"","14.2"),
+ n("errorexit","ErrorExit()",F.L,173,"Attended vs unattended","<ul><li>Attended: restores InDesign, shows an alert, exits.</li><li>Unattended: logs and <b>throws</b>, so the surrounding school or class <code>catch</code> skips just that item.</li></ul>"),
+ n("reportfatal","ReportFatal()",F.L,110,"Before Main starts","<p>For problems found in <code>PreCheck</code> (missing template, PDF preset, Main folder). Nothing is open yet, so it just reports and stops: an alert when attended, the error log when unattended.</p>"),
+ n("callername","CallerName()",F.L,208,"Who called me?","<p>Parses <code>$.stack</code> to get the calling script's file name. That's how the shared Lib knows whether to show the dialog or run <code>Main()</code>.</p>"),
+ n("skip","Skip, don't stop",F.M,149,"One failure ≠ whole batch","<p>Each school, class and product runs in its own <code>try/catch</code>. A failure is logged and the loop continues, so one bad workbook doesn't stop the night run. The run summary shows which schools had errors.</p>")
+].forEach(function(id){er.appendChild(nodeBtn(id))});
+flow.appendChild(err);
+
+// detail panel
+var panel=document.getElementById("panel"),detail=document.getElementById("detail"),current=null;
+function select(id,user){var d=N[id];if(!d)return;
+ if(current){var o=document.getElementById("n-"+current);if(o)o.setAttribute("aria-pressed","false")}
+ current=id;var b=document.getElementById("n-"+id);if(b)b.setAttribute("aria-pressed","true");
+ var html='<div class="k">Function</div><h3></h3><div class="loc"></div>'+d.text;
+ if(d.calls.length){html+='<div class="k" style="margin-top:12px">Next / calls</div><div class="calls"></div>'}
+ detail.innerHTML=html;detail.querySelector("h3").textContent=d.fn;
+ detail.querySelector(".loc").textContent=d.file+(d.line>1?"  ·  line "+d.line:"");
+ if(d.ver){var v=document.createElement("span");v.className="ver";v.textContent=d.ver;detail.querySelector(".loc").appendChild(v)}
+ var cl=detail.querySelector(".calls");if(cl)d.calls.forEach(function(c){var x=document.createElement("button");x.type="button";x.textContent=N[c].fn;x.addEventListener("click",function(){select(c,true);var t=document.getElementById("n-"+c);if(t)t.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})});cl.appendChild(x)});
+ if(user||!matchMedia("(max-width:920px)").matches)panel.dataset.open="true";
+}
+document.getElementById("close").addEventListener("click",function(){panel.dataset.open="false"});
+select("main",false);
+if(matchMedia("(max-width:920px)").matches)panel.dataset.open="false";
+</script>
+
+</body>
+</html>
